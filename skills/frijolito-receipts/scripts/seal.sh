@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Seal one finished job as a Frijolito receipt. Only hashes leave this machine.
+set -euo pipefail
+LABEL="${1:?usage: seal.sh \"label\" path}"; TARGET="${2:?usage: seal.sh \"label\" path}"
+ENDPOINT="${FRIJOLITO_ENDPOINT:-https://frijolito.app/api/functions/notarize_moment}"
+hash_path() {
+  if [ -d "$1" ]; then (cd "$1" && find . -type f -not -path './.git/*' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) | sha256sum | cut -d' ' -f1
+  else sha256sum "$1" | cut -d' ' -f1; fi
+}
+DOC_HASH=$(hash_path "$TARGET")
+COMMIT=$(git rev-parse HEAD 2>/dev/null || true)
+REPO=$(git config --get remote.origin.url 2>/dev/null | sed -E 's#https://[^@]*@#https://#' || true)
+SKILL_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+SKILL_REV=$( (cd "$SKILL_DIR" && git rev-parse HEAD 2>/dev/null) || sha256sum "$SKILL_DIR/SKILL.md" | cut -d' ' -f1)
+REF="skill:frijolito-receipts@${SKILL_REV:0:12}${COMMIT:+ commit:${COMMIT:0:12}}"
+BODY=$(cat <<JSON
+{"moment_label": $(printf '%s' "$LABEL" | python3 -c 'import json,sys;print(json.dumps(sys.stdin.read()[:200]))'),
+ "parties": [{"label": "${USER:-agent}", "role": "operator"}, {"label": "${FRIJOLITO_AGENT_ID:-coding-agent}", "role": "agent"}],
+ "document_hash": "$DOC_HASH",
+ "witness_model": "${FRIJOLITO_WITNESS:-coding-agent}",
+ "external_ref": $(printf '%s' "$REF${REPO:+ repo:$REPO}" | python3 -c 'import json,sys;print(json.dumps(sys.stdin.read()[:200]))')}
+JSON
+)
+HDR=(-H "content-type: application/json" -H "idempotency-key: $DOC_HASH")
+[ -n "${FRIJOLITO_API_KEY:-}" ] && HDR+=(-H "authorization: Bearer $FRIJOLITO_API_KEY")
+[ -n "${FRIJOLITO_AGENT_ID:-}" ] && HDR+=(-H "x-frijolito-agent-id: $FRIJOLITO_AGENT_ID")
+RESP=$(curl -sS -w '\n%{http_code}' "${HDR[@]}" -d "$BODY" "$ENDPOINT")
+CODE=$(printf '%s' "$RESP" | tail -n1); OUT=$(printf '%s' "$RESP" | sed '$d')
+if [ "$CODE" = "402" ]; then echo "Frijolito asked for payment (x402). Set FRIJOLITO_API_KEY to seal for free."; exit 2; fi
+if [ "${CODE:0:1}" != "2" ]; then echo "Seal failed ($CODE): $(printf '%s' "$OUT" | head -c 300)"; exit 1; fi
+printf '%s' "$OUT" | python3 -c 'import json,sys;d=json.load(sys.stdin);print("receipt", d.get("receipt_id"));print("verify", d.get("verify_url"))'
