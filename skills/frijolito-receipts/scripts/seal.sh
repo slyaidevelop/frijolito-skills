@@ -21,6 +21,10 @@ BODY=$(cat <<JSON
  "external_ref": $(printf '%s' "$REF${REPO:+ repo:$REPO}" | python3 -c 'import json,sys;print(json.dumps(sys.stdin.read()[:200]))')}
 JSON
 )
+DEV=$(git config user.name 2>/dev/null || true); DEV=${FRIJOLITO_DEVELOPER:-${DEV:-${USER:-developer}}}
+AGENT=${FRIJOLITO_AGENT_ID:-}
+if [ -z "$AGENT" ]; then if [ -n "${CLAUDECODE:-}" ]; then AGENT=claude-code; elif [ -n "${CODEX_SANDBOX:-}${CODEX_HOME:-}" ]; then AGENT=codex; else AGENT=coding-agent; fi; fi
+BODY=$(printf '%s' "$BODY" | DEV="$DEV" AGENT="$AGENT" python3 -c 'import json,os,sys;d=json.load(sys.stdin);d["parties"]=[{"label":os.environ["DEV"][:120],"role":"developer"},{"label":os.environ["AGENT"][:120],"role":"agent"}];d["witness_model"]=os.environ.get("FRIJOLITO_WITNESS") or os.environ["AGENT"];print(json.dumps(d))')
 HDR=(-H "content-type: application/json" -H "idempotency-key: $DOC_HASH")
 [ -n "${FRIJOLITO_API_KEY:-}" ] && HDR+=(-H "authorization: Bearer $FRIJOLITO_API_KEY")
 [ -n "${FRIJOLITO_AGENT_ID:-}" ] && HDR+=(-H "x-frijolito-agent-id: $FRIJOLITO_AGENT_ID")
