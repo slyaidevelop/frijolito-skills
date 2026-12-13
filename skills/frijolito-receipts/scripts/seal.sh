@@ -24,7 +24,12 @@ JSON
 DEV=$(git config user.name 2>/dev/null || true); DEV=${FRIJOLITO_DEVELOPER:-${DEV:-${USER:-developer}}}
 AGENT=${FRIJOLITO_AGENT_ID:-}
 if [ -z "$AGENT" ]; then if [ -n "${CLAUDECODE:-}" ]; then AGENT=claude-code; elif [ -n "${CODEX_SANDBOX:-}${CODEX_HOME:-}" ]; then AGENT=codex; else AGENT=coding-agent; fi; fi
-BODY=$(printf '%s' "$BODY" | DEV="$DEV" AGENT="$AGENT" python3 -c 'import json,os,sys;d=json.load(sys.stdin);d["parties"]=[{"label":os.environ["DEV"][:120],"role":"developer"},{"label":os.environ["AGENT"][:120],"role":"agent"}];d["witness_model"]=os.environ.get("FRIJOLITO_WITNESS") or os.environ["AGENT"];print(json.dumps(d))')
+BODY=$(printf '%s' "$BODY" | DEV="$DEV" AGENT="$AGENT" python3 -c 'import json,os,sys;d=json.load(sys.stdin);d["parties"]=[{"label":os.environ["DEV"][:120],"role":"developer"},{"label":os.environ["AGENT"][:120],"role":"agent"}];d["witness_model"]=os.environ.get("FRIJOLITO_WITNESS") or os.environ["AGENT"];c=os.environ.get("BASE44_CONVERSATION_ID","").strip()[:120]
+if c:
+  import hashlib
+  r="base44:conversation/"+c+("#tool/"+os.environ["BASE44_TOOL_CALL_ID"].strip()[:120] if os.environ.get("BASE44_TOOL_CALL_ID","").strip() else "")
+  d.setdefault("evidence_pointers",[]).append({"type":"base44_conversation","ref":r,"sha256":hashlib.sha256(r.encode()).hexdigest()})
+print(json.dumps(d))')
 HDR=(-H "content-type: application/json" -H "idempotency-key: $DOC_HASH")
 [ -n "${FRIJOLITO_API_KEY:-}" ] && HDR+=(-H "authorization: Bearer $FRIJOLITO_API_KEY")
 [ -n "${FRIJOLITO_AGENT_ID:-}" ] && HDR+=(-H "x-frijolito-agent-id: $FRIJOLITO_AGENT_ID")

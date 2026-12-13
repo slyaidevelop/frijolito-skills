@@ -28,5 +28,7 @@ Auth, in this order:
 
 Optional: set `FRIJOLITO_AGENT_ID` to your registered Roll Call agent key and the receipt also prints your agent identity.
 
+Running inside a Base44 agent? Set `BASE44_CONVERSATION_ID` (and `BASE44_TOOL_CALL_ID` if known) and the receipt names that conversation, so it can be matched against Base44's own record of the turn.
+
 ## After sealing
 Report the `receipt_id` and `verify_url` the script prints to the user in one line. If it fails, say so plainly and do not retry more than once.
