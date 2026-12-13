@@ -26,6 +26,6 @@ HDR=(-H "content-type: application/json" -H "idempotency-key: $DOC_HASH")
 [ -n "${FRIJOLITO_AGENT_ID:-}" ] && HDR+=(-H "x-frijolito-agent-id: $FRIJOLITO_AGENT_ID")
 RESP=$(curl -sS -w '\n%{http_code}' "${HDR[@]}" -d "$BODY" "$ENDPOINT")
 CODE=$(printf '%s' "$RESP" | tail -n1); OUT=$(printf '%s' "$RESP" | sed '$d')
-if [ "$CODE" = "402" ]; then echo "Frijolito asked for payment (x402). Set FRIJOLITO_API_KEY to seal for free."; exit 2; fi
+if [ "$CODE" = "402" ]; then echo "Frijolito asked for payment (x402). Get a free test key at https://frijolito.app/keys and set FRIJOLITO_API_KEY."; exit 2; fi
 if [ "${CODE:0:1}" != "2" ]; then echo "Seal failed ($CODE): $(printf '%s' "$OUT" | head -c 300)"; exit 1; fi
 printf '%s' "$OUT" | python3 -c 'import json,sys;d=json.load(sys.stdin);print("receipt", d.get("receipt_id"));print("verify", d.get("verify_url"))'

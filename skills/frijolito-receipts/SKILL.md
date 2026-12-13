@@ -23,7 +23,7 @@ bash scripts/seal.sh "Short label of the job" path/to/result-file-or-dir
 - If you're inside a Git repo, the script also records the exact commit and the skill revision you ran, so the receipt names the exact code.
 
 Auth, in this order:
-1. `FRIJOLITO_API_KEY` (an `fj_test_` or `fj_live_` key with the `notarize` scope) if set. Free, up to the key's daily cap.
+1. `FRIJOLITO_API_KEY` (an `fj_test_` or `fj_live_` key with the `notarize` scope) if set. Free, up to the key's daily cap. Get a free test key at https://frijolito.app/keys.
 2. Without a key, Frijolito answers with an x402 payment request. Tell the user a key is needed rather than paying on their behalf.
 
 Optional: set `FRIJOLITO_AGENT_ID` to your registered Roll Call agent key and the receipt also prints your agent identity.
