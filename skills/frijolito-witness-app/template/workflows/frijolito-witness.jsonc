@@ -1,0 +1,9 @@
+{
+  "name": "Frijolito Witness",
+  "description": "Every 30 minutes, seal Base44's own server stamps on this app's records as a Frijolito receipt.",
+  "trigger": { "condition": null, "config": { "trigger_type": "scheduled", "events": [], "schedule_mode": "recurring", "cron_expression": "*/30 * * * *", "one_time_date": null, "timezone": "UTC", "interval_value": null, "interval_unit": null, "interval_anchor": null, "ends_type": "never", "ends_on_date": null, "ends_after_count": null } },
+  "definition": {
+    "do": [ { "witness": { "call": "invoke_backend_function", "then": "end", "with": { "args": {}, "function_name": "frijolitoWitness" }, "x-base44": { "title": "Witness records", "description": "Seal Base44 stamps with Frijolito" } } } ],
+    "document": { "dsl": "1.0.0", "name": "frijolito_witness", "namespace": "frijolito", "version": "1.0" }
+  }
+}
