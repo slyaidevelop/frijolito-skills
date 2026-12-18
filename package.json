@@ -3,10 +3,19 @@
   "version": "1.0.0",
   "description": "Open checker for Frijolito receipts: verifies signatures, daily roots and Merkle inclusion on your own machine.",
   "type": "module",
-  "bin": { "frijolito-verify": "verify/frijolito-verify.mjs" },
-  "files": ["verify/"],
-  "dependencies": { "@noble/post-quantum": "0.7.1" },
-  "engines": { "node": ">=18" },
+  "bin": {
+    "frijolito-verify": "verify/frijolito-verify.mjs"
+  },
+  "files": [
+    "verify/"
+  ],
+  "dependencies": {
+    "@noble/post-quantum": "0.7.1"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "license": "MIT",
-  "repository": "github:slyaidevelop/frijolito-skills"
+  "repository": "github:slyaidevelop/frijolito-skills",
+  "homepage": "https://frijolito.app"
 }

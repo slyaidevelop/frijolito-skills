@@ -1,12 +1,14 @@
-# frijolito skills
+# Frijolito skills: signed receipts for AI agents
 
-Install into Claude Code, Codex, Antigravity and other agents:
+**Frijolito** ([frijolito.app](https://frijolito.app)) is agent trust you can check. These open skills give any AI agent signed action receipts: every job your agent finishes leaves a receipt anyone can verify, signed twice (classic Ed25519 and post-quantum ML-DSA / SLH-DSA) and sealed into Bitcoin daily. Only hashes leave your machine.
+
+Works with Claude Code, Codex, Antigravity and other agents that load skills. MIT License.
 
 ```bash
 npx skills add slyaidevelop/frijolito-skills
 ```
 
-**frijolito-receipts**: every job your agent finishes leaves a receipt anyone can check, signed classic and post-quantum and sealed into Bitcoin daily. Only hashes leave your machine. Verify at https://frijolito.app/verify.
+**frijolito-receipts**: a signed, verifiable receipt for every job your agent finishes. Verify any receipt at https://frijolito.app/verify.
 
 ## frijolito-witness-app
 
