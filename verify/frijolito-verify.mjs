@@ -129,7 +129,7 @@ async function main() {
     if (!check(`frijolito.app says ${v.verdict}`, v.verdict === 'VALID')) process.exit(1);
     const env = v.demo ? 'demo' : 'production';
     if (v.root) {
-      check('receipt ID ends with the hash committed in the root', target.endsWith('-' + v.root.receipt_hash.slice(0, 12)));
+      check('receipt ID ends with the hash committed in the root', target.endsWith('-' + (target.startsWith('FJ2-') ? v.root.receipt_hash : v.root.receipt_hash.slice(0, 12))));
       checkRoot(v.root, ks, env);
       info('Download the receipt file from its verify page to also check its own signatures offline.');
     } else info(`Not in a daily root yet (${v.root_reason}). Roots are built once a day; run this again tomorrow.`);
