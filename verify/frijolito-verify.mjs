@@ -46,6 +46,9 @@ function rootFromInclusion(leaf, index, size, path) {
   return sn === 0 ? r.toString('hex') : null;
 }
 
+// The signatures each receipt version must carry. A missing or extra one fails, so a signature can't be stripped off.
+const MUST_SIGN = { '1.0': ['Ed25519'], '1.1': ['Ed25519', 'ML-DSA-65'], '2.0': ['Ed25519'], '2.1': ['Ed25519', 'ML-DSA-65'] };
+
 const results = [];
 const check = (label, ok, note = '') => { results.push({ label, ok }); console.log(`${ok ? '  PASS' : '  FAIL'}  ${label}${note ? `  (${note})` : ''}`); return ok; };
 const info = (label) => console.log(`  ----  ${label}`);
@@ -103,6 +106,9 @@ async function main() {
     const r = b.receipt;
     const env = b.root_proof?.root?.environment || (r.body?.demo === true ? 'demo' : 'production');
     console.log(`Receipt ${r.receipt_id} (${env})\n`);
+    const must = MUST_SIGN[r.body?.schema_version];
+    const has = (b.kind === 'fj1' ? r.signatures || [] : [r.signature, r.pq_signature]).filter(Boolean).map((s) => s.alg);
+    check('receipt carries exactly the signatures its version requires', !!must && must.join() === has.join(), must ? must.join(' + ') : 'unknown version');
     if (b.kind === 'fj1') {
       const h = sha256Hex(canonical(r.body));
       check('receipt body hashes to its receipt hash', h === r.body_hash);
@@ -114,14 +120,19 @@ async function main() {
       }
       if (r.body.supersedes) info(`This receipt corrects ${r.body.supersedes}`);
     } else {
-      check('receipt body hashes to its receipt hash', sha256Hex(canonical(r.body)) === r.receipt_hash);
+      const h = sha256Hex(canonical(r.body));
+      check('receipt body hashes to its receipt hash', h === r.receipt_hash);
+      check('receipt ID is that hash', r.receipt_id === `FJ2-${h}`);
       for (const s of [r.signature, r.pq_signature].filter(Boolean)) {
         const k = findKey(ks, s.alg, env, s.key_id);
         const ok = !!k && (s.alg === 'Ed25519' ? ed25519(s.sig, fromHex(r.receipt_hash), k.public_key) : pq(ml_dsa65, s.sig, fromHex(r.receipt_hash), k.public_key));
         check(`receipt signed ${s.alg}`, ok);
       }
     }
-    if (b.root_proof) checkRoot(b.root_proof, ks, env); else info('Not in a daily root yet (roots are built once a day).');
+    if (b.root_proof) {
+      check('the daily root proof is for this receipt', b.root_proof.receipt_hash === sha256Hex(canonical(r.body)));
+      checkRoot(b.root_proof, ks, env);
+    } else info('Not in a daily root yet (roots are built once a day).');
   } else {
     if (offline) throw new Error('--offline needs a receipt file; a receipt ID has to be looked up.');
     const v = await getJson(`${BASE}/verify_receipt`, { receipt_id: target });
