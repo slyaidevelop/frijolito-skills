@@ -7,7 +7,7 @@ import { parseStrict, isObject, own } from '../lib/json.js';
 import { checkReceipt, keysFromList, Refused } from '../lib/receipt.js';
 import { checkEvent } from '../lib/event.js';
 import { digestHex, show } from '../lib/bytes.js';
-import { hostOf } from '../lib/names.js';
+import { hostOf, isLocal, localHost } from '../lib/names.js';
 
 const HELP = `open-check reads signed receipts from any signer. It only reads.
 
@@ -21,7 +21,8 @@ A receipt file is a compact JWS, a Frijolito receipt file, or a JSON file {"rece
   --as-of <time>             the moment you're asking about, such as 2026-12-23T18:00:00Z
   --fresh <minutes>          how old a signer's "this is my latest" may be (default 60)
   --event <fingerprint>      which event, when the receipts cover more than one
-  --keys <file>              keys you already hold: {"shop.example": {"keys": [...]}}
+  --keys <file>              keys you already hold: {"shop.example": {"keys": [...]}}. A test address such as
+                             localhost:8443 only counts when its keys are in here
   --request <file>           the exact request the receipt should be for
   --offline                  look nothing up
   --look-up-strangers        also look up signers you didn't expect. Their address then sees the visit
@@ -78,26 +79,38 @@ if (items.length > 500) fail('Too many receipts at once. The limit is 500.');
 
 let held = {};
 if (opt.keys) { try { held = parseStrict(read(opt.keys), MAX); } catch (e) { fail(`The key file can't be read: ${e.message}.`); } }
-const fromFile = keysFromList(held);
+// Frijolito's key file shape works for a store's own keys too: {"issuer_keys": [{"issuer": "https://shop.example", ...}]}.
+// An address on a test computer only counts because you handed over keys for it here.
+const second = new Map(); const ring = Object.create(null); const local = [];
+const place = (k) => { const h = localHost(k); if (h) { local.push(h); return h; } return k; };
+for (const [k, v] of Object.entries(isObject(held) ? held : {})) if (k !== 'issuer_keys') ring[place(k)] = v;
+if (Array.isArray(own(held, 'issuer_keys'))) for (const k of held.issuer_keys) {
+  if (!isObject(k) || typeof k.issuer !== 'string' || typeof k.key_id !== 'string' || !/^([0-9a-f]{2})+$/.test(k.public_key ?? '') || k.issuer === 'frijolito-notary') continue;
+  let h = place(k.issuer); if (!isLocal(h)) { try { h = hostOf(h); } catch { continue; } }
+  if (k.alg === 'Ed25519') { ring[h] ??= { keys: [] }; if (Array.isArray(own(ring[h], 'keys'))) ring[h].keys.push({ kty: 'OKP', crv: 'Ed25519', kid: k.key_id, x: Buffer.from(k.public_key, 'hex').toString('base64url') }); }
+  if (k.alg === 'ML-DSA-65') second.set(JSON.stringify([h, k.key_id]), k.public_key);
+}
+const fromFile = keysFromList(ring);
 let fromAddress = fromFile; const visited = new Set(); let known;
-try { known = new Set([...opt.expect.map((e) => e.host), ...(opt.from ? [opt.from] : [])].map(hostOf)); } catch (e) { fail(`One of the addresses you gave is ${e.message}.`); }
+try { known = new Set([...opt.expect.map((e) => e.host), ...(opt.from ? [opt.from] : [])].map((h) => hostOf(h, local))); } catch (e) { fail(`One of the addresses you gave is ${e.message}.`); }
 if (!opt.offline) {
   const { keysFromAddresses } = await import('../lib/fetch.js');
   const look = keysFromAddresses({ log: (h) => visited.add(h) });
   // A receipt picks its own signer's address. With --expect, only the ones you named get a visit.
   fromAddress = async (h) => { if (known.size && !known.has(h) && !opt['look-up-strangers']) throw new Refused('stranger', `You didn't expect ${h}, so its keys weren't looked up.`); return look(h); };
 }
-const keysFor = async (h) => (own(held, h) ? fromFile(h) : fromAddress(h));
+const keysFor = async (h) => (own(ring, h) ? fromFile(h) : fromAddress(h));
 
 const { checkFrijolito } = items.some((i) => i.bundle) ? await import('../lib/frijolito.js') : {};
+const { checkStoreFile, isStoreFile } = checkFrijolito ? await import('../lib/store-file.js') : {};
 const pinned = JSON.parse(readFileSync(new URL('../../verify/frijolito-keys.json', import.meta.url), 'utf8')).issuer_keys;
 const request = opt.request ? read(opt.request) : undefined;
-const results = await Promise.all(items.map((it) => (it.bundle
+const results = await Promise.all(items.map((it) => (it.bundle && isStoreFile(it.bundle) ? checkStoreFile(it.bundle, { keysFor, secondKey: (h, id) => second.get(JSON.stringify([h, id])), local }) : it.bundle
   ? checkFrijolito(it.bundle, Array.isArray(own(held, 'issuer_keys')) ? held.issuer_keys : pinned)
-  : checkReceipt(it.jws, { from: it.from, keysFor, body: it.body, request })))).catch((e) => fail(`This couldn't be checked: ${show(e.message, 200)}`));
+  : checkReceipt(it.jws, { from: it.from, keysFor, body: it.body, request, local })))).catch((e) => fail(`This couldn't be checked: ${show(e.message, 200)}`));
 const together = results.length > 1 || opt.expect.length > 0;
 let event = null;
-if (together) { try { event = checkEvent(results, { expected: opt.expect, asOf, freshFor, anchor: opt.event === undefined ? undefined : digestHex(opt.event) ?? fail("--event isn't a receipt fingerprint."), demo: opt.demo }); } catch (e) { fail(e.message); } }
+if (together) { try { event = checkEvent(results, { expected: opt.expect, asOf, freshFor, anchor: opt.event === undefined ? undefined : digestHex(opt.event) ?? fail("--event isn't a receipt fingerprint."), demo: opt.demo, local }); } catch (e) { fail(e.message); } }
 
 const code = () => {
   if (results.some((r) => r.signature === 'refused')) return 1;
@@ -115,7 +128,7 @@ const MARK = { verified: 'SIGNED ', refused: 'REFUSED', unchecked: 'UNKNOWN' };
 console.log('\nfrijolito. open receipt checker\n');
 for (const r of results) {
   const s = r.statement;
-  console.log(`${MARK[r.signature]}  ${r.signer?.host ?? 'signer not known'}${s ? `  ${show(s.type, 30)}${tell(s.facts)}  ${when(s.time)}` : ''}`);
+  console.log(`${r.code === 'incomplete' ? 'SIGNED, NOT COMPLETE' : MARK[r.signature]}  ${r.signer?.host ?? 'signer not known'}${s ? `  ${show(s.step ?? s.type, 30)}${tell(s.facts)}  ${when(s.time)}` : ''}`);
   if (r.why) console.log(`         ${show(r.why, 300)}`);
   for (const n of r.notes) console.log(`         ${show(n, 300)}`);
 }
@@ -126,10 +139,10 @@ else {
   const CUR = { confirmed: 'its latest word', stale: 'was its latest word at', outdated: 'lists a newer receipt that isn\'t part of this', unknown: 'not known if it\'s still current', split: 'has no single latest word' };
   console.log(`\n${ANSWER[event.answer]}  (as of ${when(event.as_of)})\n`);
   for (const w of event.witnesses) {
-    console.log(`  ${show(w.role ?? w.host, 24)}: ${STATE[w.state]}${w.says ? ` (${show(w.says.type, 30)}${tell(w.says.facts).replaceAll('  ', ', ')})` : ''}${w.parts > 1 ? `, with ${w.also.map((x) => `${show(x.type, 30)}${tell(x.facts).replaceAll('  ', ', ')}`).join('; ')}` : ''}${w.current ? `, ${CUR[w.current.state]}${w.current.state === 'stale' ? ` ${when(w.current.at)}` : ''}` : ''}`);
+    console.log(`  ${show(w.role ?? w.host, 24)}: ${STATE[w.state]}${w.says ? ` (${show(w.says.step ?? w.says.type, 30)}${tell(w.says.facts).replaceAll('  ', ', ')})` : ''}${w.parts > 1 ? `, with ${w.also.map((x) => `${show(x.step ?? x.type, 30)}${tell(x.facts).replaceAll('  ', ', ')}`).join('; ')}` : ''}${w.replaced ? `, after ${w.replaced} earlier ${w.replaced === 1 ? 'receipt' : 'receipts'} it replaces` : ''}${w.current ? `, ${CUR[w.current.state]}${w.current.state === 'stale' ? ` ${when(w.current.at)}` : ''}` : ''}`);
     if (w.why) console.log(`      ${show(w.why, 300)}`);
     if (w.tie?.strength === 'one') console.log(`      Tied by: ${w.tie.links.map((l) => show(`${l.by} ${l.how}`, 80)).join('; ')}. Only one side signed that link.`);
-    for (const f of w.later ?? []) console.log(`      then: ${show(f.type, 30)}${tell(f.facts).replaceAll('  ', ', ')}, ${when(f.time)}${f.withdrawn ? ', withdrawn' : ''}`);
+    for (const f of w.later ?? []) console.log(`      then: ${show(f.step ?? f.type, 30)}${tell(f.facts).replaceAll('  ', ', ')}, ${when(f.time)}${f.withdrawn ? ', withdrawn' : ''}`);
   }
   for (const d of event.differ) console.log(`\n  Differs on ${d.about}: ${d.sides.map((x) => `${x.who.map((n) => show(n, 24)).join(' and ')}: ${show(x.says)}`).join(' / ')}`);
   if (event.left_over.length) console.log(`\n${event.left_over.map((x) => `  Not counted: ${show(x.who, 24)}, ${show(x.what, 60)}. Why: ${show(x.why, 200)}`).join('\n')}`);

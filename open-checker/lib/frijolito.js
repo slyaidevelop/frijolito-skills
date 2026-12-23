@@ -7,13 +7,13 @@ import { isObject, own } from './json.js';
 import { digestHex } from './bytes.js';
 
 export const HOST = 'frijolito.app';
-const ISSUER = 'frijolito-notary';
+export const ISSUER = 'frijolito-notary';
 const HASH = /^[0-9a-f]{64}$/;
 const FJ1_FIELDS = ['schema_version', 'moment_label', 'parties', 'document_hash', 'evidence_pointers', 'witness_model', 'witness_operator', 'external_ref', 'created_at', 'ledger_seq', 'prev_hash', 'status', 'demo', 'minted_by'];
 const ROOT_FIELDS = ['schema_version', 'issuer', 'environment', 'root_seq', 'window_start', 'window_end', 'leaf_count', 'leaf_scheme', 'tree_scheme', 'merkle_root', 'prev_root_hash', 'sources', 'built_at', 'signers', 'signature_policy'];
-const POLICY = { '1.0': ['Ed25519'], '1.1': ['Ed25519', 'ML-DSA-65'], '2.0': ['Ed25519'], '2.1': ['Ed25519', 'ML-DSA-65'] };
+export const POLICY = { '1.0': ['Ed25519'], '1.1': ['Ed25519', 'ML-DSA-65'], '2.0': ['Ed25519'], '2.1': ['Ed25519', 'ML-DSA-65'] };
 
-const canonical = (v) => {
+export const canonical = (v) => {
   if (v === undefined || (typeof v === 'number' && !Number.isSafeInteger(v))) throw new Error('not canonical');
   if (v === null || typeof v !== 'object') return JSON.stringify(v);
   return Array.isArray(v) ? `[${v.map(canonical).join(',')}]` : `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}`;

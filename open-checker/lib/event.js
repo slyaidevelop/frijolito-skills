@@ -19,7 +19,8 @@ const DONE = ['accepted', 'approved', 'authorized', 'captured', 'completed', 'co
 const YES = { wants: ['accepted', 'approved', 'confirmed', 'requested'], sold: DONE, paid: DONE, back: ['accepted', 'completed', 'confirmed', 'paid', 'settled'], off: ['accepted', 'completed', 'confirmed'], note: DONE };
 const NO = ['void', 'declined', 'failed', 'rejected', 'refused', 'cancelled', 'canceled', 'expired', 'reversed'];
 const word = (t) => (t ?? '').normalize('NFKC').toLowerCase().trim();
-const kindOf = (s) => (Object.hasOwn(KINDS, word(s.type)) ? KINDS[word(s.type)] : 'unclear');
+// A signer's own word, given instead of a type, is shown and never guessed at.
+const kindOf = (s) => (s.step ? 'unclear' : Object.hasOwn(KINDS, word(s.type)) ? KINDS[word(s.type)] : 'unclear');
 const stand = (s) => { const v = word(s.facts.status); const k = kindOf(s); return k === 'unclear' ? 'unclear' : v === '' || YES[k].includes(v) ? 'stands' : NO.includes(v) ? 'fell' : 'unclear'; };
 
 // Amounts are compared as exact digits, never as floating point.
@@ -38,19 +39,19 @@ const union = (n) => { const p = [...Array(n).keys()]; const find = (i) => { whi
  * freshFor  how old a signer's own "this is my latest" may be and still count. Default one hour
  * anchor    a receipt fingerprint (hex), when the receipts cover more than one event
  */
-export function checkEvent(results, { expected = [], asOf, now = Math.floor(Date.now() / 1000), freshFor = 3600, skew = 300, anchor, demo = false } = {}) {
+export function checkEvent(results, { expected = [], asOf, now = Math.floor(Date.now() / 1000), freshFor = 3600, skew = 300, anchor, demo = false, local = [] } = {}) {
   if (results.length > MAX_RECEIPTS) throw new Error(`Too many receipts at once. The limit is ${MAX_RECEIPTS}.`);
   const past = asOf !== undefined;
   const cut = past ? asOf : now + skew;
   asOf ??= now;
-  const wanted = expected.map((e) => ({ role: e.role, host: hostOf(e.host) }));
+  const wanted = expected.map((e) => ({ role: e.role, host: hostOf(e.host, local) }));
   if (new Set(wanted.map((w) => w.host)).size !== wanted.length) throw new Error('Two expected witnesses share one address. One address is one voice.');
   const roleOf = (h) => wanted.find((w) => w.host === h)?.role ?? null;
   const who = (h) => roleOf(h) ?? h;
   const counts = (h) => !wanted.length || !!roleOf(h);
   const findings = [];
   const say = (kind, text, list = []) => { if (!findings.some((f) => f.kind === kind && f.text === text)) findings.push({ kind, text, ids: [...new Set(list.map((s) => s.id ?? s))] }); };
-  const ofLine = (s) => [s.type, money(s.facts)].filter(Boolean).join(' ');
+  const ofLine = (s) => [s.step ?? s.type, money(s.facts)].filter(Boolean).join(' ');
 
   // 1. Only verified receipts take part. The same content signed twice by one signer is one receipt.
   const set = new Map(); const byId = new Map(); const problems = []; let copies = 0;
@@ -63,31 +64,48 @@ export function checkEvent(results, { expected = [], asOf, now = Math.floor(Date
     if (first) { copies += 1; if (first.id !== s.id) push(byId, s.id, first); } else { set.set(k, s); push(byId, s.id, s); }
   }
   if (copies) say('copy', `${copies} ${copies === 1 ? 'receipt is a copy' : 'receipts are copies'} of another one here. A copy adds nothing.`);
+  // A link may name what was signed (one receipt, one fingerprint) or the content alone, which is what a Frijolito-style ID is made from.
+  for (const s of set.values()) if (s.content !== s.id && !(byId.get(s.content) ?? []).includes(s)) push(byId, s.content, s);
   let all = [...set.values()].sort((a, b) => a.time - b.time || (a.host + a.content < b.host + b.content ? -1 : 1));
   const refuse = (s, code, why) => { problems.push({ id: s.id, host: s.host, code, why, signature: 'verified' }); };
   const future = all.filter((s) => s.time > now + skew);
   for (const s of future) refuse(s, 'from_the_future', 'It is dated in the future.');
   all = all.filter((s) => !future.includes(s));
 
-  // 2. The draft: one operation number, one receipt. Two different ones and neither may be believed.
-  const byOp = new Map();
-  for (const s of all) if (s.op_id !== null) push(byOp, JSON.stringify([s.host, s.op_id]), s);
-  const clashes = [];
-  for (const list of byOp.values()) {
-    const then = list.filter((s) => s.time <= cut);
-    if (then.length > 1) clashes.push(then);
-    else if (list.length > 1) say('later_contradiction', `After the time you asked about, ${who(list[0].host)} signed a different receipt under the same operation number.`, list);
-  }
-  for (const list of clashes) for (const s of list) refuse(s, 'number_reused', 'The same signer used this operation number for a different receipt.');
-  const clashing = new Set(clashes.flat());
-
-  // 3. Which receipts does a link mean? Prefer the author's own, then the witnesses you expect.
+  // 2. Which receipts does a link mean? Prefer the author's own, then the witnesses you expect.
   // The same unsigned-for content at two addresses matches both: a copy must not hide the original.
+  const byOp = new Map(); const byName = new Map();
+  for (const s of all) { if (s.op_id !== null) push(byOp, JSON.stringify([s.host, s.op_id]), s); if (s.name) push(byName, JSON.stringify([s.host, s.name]), s); }
   const pickFrom = (hit, mine) => {
     const own = hit.filter((s) => s.host === mine);
     return own.length ? own : wanted.length ? hit.filter((s) => roleOf(s.host)) : hit;
   };
-  const held = (ref, mine) => pickFrom(ref.id ? byId.get(ref.id) ?? [] : ref.op_id !== undefined ? byOp.get(JSON.stringify([ref.host, ref.op_id])) ?? [] : ref.name ? all.filter((s) => s.name === ref.name && s.host === ref.host) : [], mine);
+  const ghostKey = (mine, r) => (r.id ? `${mine} ${r.id}` : r.name ? `${mine} ${JSON.stringify(r.name)}` : null);
+  const before = (s, list) => [...s.supersedes, ...s.follows].flatMap((r) => (r.id ? byId.get(r.id) ?? [] : r.op_id !== undefined ? (r.host === s.host && r.op_id === s.op_id ? list : []) : byName.get(JSON.stringify([r.host, r.name])) ?? [])).filter((t) => t !== s && list.includes(t));
+  const held = (ref, mine) => {
+    if (ref.op_id === undefined) return pickFrom(ref.id ? byId.get(ref.id) ?? [] : ref.name ? byName.get(JSON.stringify([ref.host, ref.name])) ?? [] : [], mine);
+    // An order number means the order itself, not the refunds that came after it.
+    const list = byOp.get(JSON.stringify([ref.host, ref.op_id])) ?? []; const first = list.filter((s) => !s.follows.length || !before({ ...s, supersedes: [] }, list).length);
+    return pickFrom(first.length ? first : list, mine);
+  };
+
+  // 3. One operation number, one story. A refund or a correction may keep the number when it names the receipt it
+  // comes after. Two receipts under one number that don't name each other contradict: neither may be believed.
+  // The same goes for two different receipts under one ID, linked or not.
+  const loose = (list) => {
+    const start = list.filter((s) => !before(s, list).length);
+    // One that names an earlier receipt we don't have isn't proof of a contradiction. The missing one is reported.
+    const roots = start.filter((s) => ![...s.supersedes, ...s.follows].some((r) => !held(r, s.host).some((t) => t !== s)));
+    return roots.length > 1 || !start.length;
+  };
+  const clashes = [];
+  for (const [map, code, test, what] of [[byName, 'id_reused', (l) => l.length > 1, 'ID'], [byOp, 'number_reused', (l) => l.length > 1 && loose(l), 'operation number']]) for (const list of map.values()) {
+    const then = list.filter((s) => s.time <= cut);
+    if (test(then)) clashes.push(Object.assign(then, { code, what }));
+    else if (test(list)) say('later_contradiction', `After the time you asked about, ${who(list[0].host)} signed a different receipt under the same ${what}.`, list);
+  }
+  const clashing = new Set();
+  for (const list of clashes) for (const s of list) { if (!clashing.has(s)) refuse(s, list.code, list.code === 'id_reused' ? 'The same signer gave this ID to a different receipt.' : "The same signer used this operation number for a different receipt, and neither names the other."); clashing.add(s); }
 
   // A receipt that names another's fingerprint was signed after it, whatever the clocks say.
   for (const s of all) for (const r of [...s.supersedes, ...s.follows, ...s.about, ...s.told_by]) if (r.id) for (const t of held(r, s.host)) if (t !== s && t.time > s.time + skew) {
@@ -112,7 +130,7 @@ export function checkEvent(results, { expected = [], asOf, now = Math.floor(Date
     if (old && at.has(old)) { push(replacedBy, old, s); line.join(at.get(old), at.get(s)); continue; }
     if (!old && hit.length) { say('not_theirs', `${who(s.host)} tried to replace a receipt signed by ${who(hit[0].host)}. Only ${who(hit[0].host)} can do that, so it was ignored.`, [s, hit[0]]); continue; }
     say('missing_earlier', `${who(s.host)} corrects an earlier receipt that isn't here.`, [s]);
-    if (r.id) push(ghosts, `${s.host} ${r.id}`, s); // its own later links to the missing one land on this correction
+    if (ghostKey(s.host, r)) push(ghosts, ghostKey(s.host, r), s); // its own later links to the missing one land on this correction
   }
   for (const list of ghosts.values()) for (const s of list.slice(1)) line.join(at.get(s), at.get(list[0]));
   const lines = new Map(); nodes.forEach((s, i) => push(lines, line.find(i), s));
@@ -129,8 +147,8 @@ export function checkEvent(results, { expected = [], asOf, now = Math.floor(Date
   const aims = (ref, mine) => {
     const hit = held(ref, mine).filter((s) => here.has(s) && lineOf.has(s)).map((s) => lineOf.get(s));
     if (hit.length > 8) return []; // one link that fits a crowd says nothing
-    if (hit.length || !ref.id) return [...new Set(hit)];
-    return [...new Set((ghosts.get(`${mine} ${ref.id}`) ?? []).map((s) => lineOf.get(s)))];
+    if (hit.length || !ghostKey(mine, ref)) return [...new Set(hit)];
+    return [...new Set((ghosts.get(ghostKey(mine, ref)) ?? []).map((s) => lineOf.get(s)))];
   };
 
   // 5. Which of them talk about the same event? Every link is something a signer signed.
@@ -211,7 +229,7 @@ export function checkEvent(results, { expected = [], asOf, now = Math.floor(Date
     const mine = [...inMain].filter((i) => L[i].host === host && !extra.has(i) && !L[i].split).map((i) => L[i]).sort((a, b) => a.head.time - b.head.time);
     const of = (k) => mine.filter((l) => l.kind === k);
     const b = { host, back: null, amount: {} };
-    for (const l of mine) if (l.is === 'unclear') doubt('unclear', l.kind === 'unclear' ? `${who(host)} signed a "${l.head.type}". This checker doesn't know what that means for the sale.` : `${who(host)} says the status of its ${l.head.type} is "${l.head.facts.status}". This checker doesn't know if that means yes or no.`, [l.head]);
+    for (const l of mine) if (l.is === 'unclear') doubt('unclear', l.kind === 'unclear' ? `${who(host)} signed a "${l.head.step ?? l.head.type}". This checker doesn't know what that means for the sale.` : `${who(host)} says the status of its ${l.head.step ?? l.head.type} is "${l.head.facts.status}". This checker doesn't know if that means yes or no.`, [l.head]);
     const money2 = (k, ls) => {
       const given = ls.map((l) => l.head).filter((s) => s.facts.amount);
       if (!ls.length) return; b.amount[k] = null;
@@ -239,7 +257,7 @@ export function checkEvent(results, { expected = [], asOf, now = Math.floor(Date
   });
   const down = books.filter((b) => b.is === 'fell'); const up = books.filter((b) => b.does && b.is === 'stands');
   if (down.length && up.length) differ.push({ about: 'whether it happened', sides: [...down.map((b) => ({ says: b.word, who: [who(b.host)] })), { says: 'stands', who: up.map((b) => who(b.host)) }] });
-  if (books.length && !books.some((b) => b.does) && !books.some((b) => b.is === 'fell')) doubt('nobody_did', 'Nobody here says it happened. They only say it was wanted.');
+  if (books.length && !books.some((b) => b.does) && !books.some((b) => b.is === 'fell') && !base.some((i) => L[i].is === 'unclear')) doubt('nobody_did', 'Nobody here says it happened. They only say it was wanted.');
 
   // One price has to fit everybody. A payment fits with or without what that signer gave back,
   // because a price can be corrected and the difference returned.
@@ -317,7 +335,7 @@ export function checkEvent(results, { expected = [], asOf, now = Math.floor(Date
   };
   const twoFaced = new Set();
   for (const c of clashes) {
-    say('contradicts_itself', `${who(c[0].host)} signed ${c.length} different receipts under one operation number, so none of them can be believed.`, c);
+    say('contradicts_itself', `${who(c[0].host)} signed ${c.length} different receipts under one ${c.what}${c.code === 'id_reused' ? '' : ' without linking them'}, so none of them can be believed.`, c);
     if (counts(c[0].host) && c.some(touches)) twoFaced.add(c[0].host);
   }
 
@@ -352,7 +370,7 @@ export function checkEvent(results, { expected = [], asOf, now = Math.floor(Date
       return l.heads.map((s) => ({ host: l.host, what: ofLine(s), why, id: s.id, free: !l.split && !extra.has(i) && !lost.has(i) && !(torn.has(i) && l.aimed.some((t) => inMain.has(t) || t >= N)) && !vague.has(i) }));
     }),
     ...later.filter((s) => counts(s.host)).map((s) => ({ host: s.host, what: ofLine(s), why: 'signed after the time you asked about', id: s.id, late: true })),
-    ...problems.filter((p) => p.host && counts(p.host) && !(p.claimed && p.signature === 'refused') && (p.code !== 'number_reused' || !twoFaced.has(p.host)) && rows.some((r) => r.host === p.host && r.state !== 'problem')).map((p) => ({ host: p.host, what: p.claimed ? 'a receipt that claims to be theirs' : 'a receipt', why: p.why, id: p.id })),
+    ...problems.filter((p) => p.host && counts(p.host) && !(p.claimed && p.signature === 'refused') && (!['number_reused', 'id_reused'].includes(p.code) || !twoFaced.has(p.host)) && rows.some((r) => r.host === p.host && r.state !== 'problem')).map((p) => ({ host: p.host, what: p.claimed ? 'a receipt that claims to be theirs' : 'a receipt', why: p.why, id: p.id })),
   ].map(({ host, ...x }) => ({ who: who(host), ...x }));
   const blocking = left.filter((x) => !x.late && !(anchor && x.free));
   for (const p of problems) if (p.claimed && p.signature === 'refused' && p.host && roleOf(p.host) && rows.some((r) => r.host === p.host && r.state !== 'problem')) say('false_claim', `A receipt here claims to be from ${who(p.host)}, but it failed its check. It isn't held against ${who(p.host)}.`, p.id ? [p.id] : []);
@@ -385,8 +403,9 @@ export function checkEvent(results, { expected = [], asOf, now = Math.floor(Date
   else if (differ.length || twoFaced.size || [...inMain].some((i) => L[i].split)) answer = 'disagree';
   else if (several.length) answer = 'several';
   else if (!wanted.length) answer = 'no_list';
-  else if (quiet.length) answer = 'incomplete';
+  else if (quiet.some((r) => !(r.state === 'unclear' && r.says.step))) answer = 'incomplete';
   else if (blocking.length) answer = 'left_over';
+  else if (quiet.length) answer = 'not_compared'; // spoke, in its own word for the step, which isn't read as a yes or a no
   else if (down.length) answer = 'withdrawn';
   else if (rows.some((x) => x.current?.state === 'outdated')) answer = 'outdated';
   else if (doubts.length) answer = 'not_compared';

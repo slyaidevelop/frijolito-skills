@@ -31,9 +31,11 @@ npx -y -p github:slyaidevelop/frijolito-skills open-check receipt.jws
 
 1. **Receipts from the open draft:** the proposed `receipts` extension for the Personal Agent Protocol ([issue 134](https://github.com/personal-agent-protocol/personal-agent-protocol/issues/134)). A compact JWS with `alg` EdDSA or ES256, a `kid`, and `op_id`, `request_digest`, `scope`, `subject`, `dpop_kid` and `iat`.
 2. **The same JWS with more signed fields.** These are our suggestion, not part of the draft: `iss`, `jti`, `type`, `facts` (`amount`, `max_amount`, `currency`, `item`, `status`, all text), `about`, `supersedes`, `follows`, `basis` (`saw` or `told`), `told_by` and `latest`. Fields it doesn't know are listed, never hidden.
-3. **Frijolito receipts:** a receipt number or a receipt file.
+3. **Later receipts from a store,** like a refund or a bank transfer that cleared. One that names the receipt before it, with `supersedes` or `follows`, may leave out `request_digest` and `dpop_kid`, because no agent asked for it. It may name that receipt by its fingerprint, by the hash of its content, or by the ID the store gave it (`jti` or `rid`). An ID is weaker, and the result says so.
+4. **Frijolito receipts:** a receipt number or a receipt file.
+5. **The same file format signed by someone else.** With the signer's keys in `--keys`, the signature is checked the same way. The format needs a `schema_version` and a `receipt_id` made from the hash. When the signature is good but one of those is missing, the answer is "signed, not complete": it says what to add, and the file doesn't pass.
 
-Keys are found the draft's way: `https://<signer>/.well-known/poppy.json`, then the `jwks_uri` in its `receipts` entry. `organization.domain` must be the address that served the file. That look-up visits the signer's address, and an address can come from a receipt. So with `--expect` it visits only the signers you named, and it prints every address it visited. With `--keys` and `--offline` it looks nothing up.
+Keys are found the draft's way: `https://<signer>/.well-known/poppy.json`, then the `jwks_uri` in its `receipts` entry. `organization.domain` must be the address that served the file. That look-up visits the signer's address, and an address can come from a receipt. So with `--expect` it visits only the signers you named, and it prints every address it visited. With `--keys` and `--offline` it looks nothing up. The key file can be `{"shop.example": {"keys": [...]}}` or the shape of [`frijolito-keys.json`](../verify/frijolito-keys.json). A test address such as `https://localhost:8443` counts only when its keys are in that file.
 
 ## Two answers for each receipt
 
@@ -71,6 +73,10 @@ The command ends with 0 only when everything holds, 1 when something is wrong or
 
 **Corrections and follow-ups.** `supersedes` replaces a receipt with a corrected one, and only the same signer can do that. `follows` records something that happened later, like a refund, and leaves the first receipt true. Two corrections of one receipt leave no latest word.
 
+**One order number.** Later receipts may keep the order's `op_id` when each one names the receipt before it. Two receipts under one number that don't name each other contradict, and neither counts. Two different receipts under one ID never count, linked or not.
+
+**A store's own words.** When a receipt has no `type` but says what happened in `event`, that word is shown and never read as a yes or a no. So the answer is `not_compared` until it uses `type` and `facts`.
+
 **Separate voices.** Signers that share a key, a key address, a parent address or a declared source count as one. The result says "at most", because nobody can prove that two companies didn't copy the same record without saying so.
 
 ## What it can't do
@@ -83,10 +89,10 @@ The command ends with 0 only when everything holds, 1 when something is wrong or
 - Catch a signer that quietly backdates a receipt. Times come from each signer's own clock.
 - Read item names cleverly. "Blue mug" and "Mug, blue" count as a difference.
 
-## Where it follows the draft as written
+## Where it goes ahead of the draft
 
-The draft says that two payloads with one `op_id` are both unverified, so when you check an event, neither counts. That also leaves out a refund or a correction that keeps its order number. Issue 134 is discussing a change, and this checker should follow once the text does.
+The draft's text says that two payloads with one `op_id` are both unverified, and it asks for `request_digest` and `dpop_kid` on every receipt. A store that signs refunds can't meet either. People on issue 134 suggested changing both, for later receipts that name the one before, and this checker already reads them that way. It says so on each receipt that leaves those fields out. If the text settles on something else, this checker should follow it.
 
 ## How it was tested
 
-`npm test` runs more than 100 cases, among them 20 ways that earlier versions were fooled and 20,000 random piles of receipts. Frijolito's receipts are checked against the files in [`test-vectors`](../test-vectors). It has not been tried on a live store or a live `poppy.json` yet. If it gets something wrong, please open an issue.
+`npm test` runs more than 130 cases, among them 20 ways that earlier versions were fooled and 20,000 random piles of receipts. Frijolito's receipts are checked against the files in [`test-vectors`](../test-vectors). It has not been tried on a live store or a live `poppy.json` yet. If it gets something wrong, please open an issue.

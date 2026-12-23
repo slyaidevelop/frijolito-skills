@@ -2,8 +2,19 @@
 const LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
 const PRIVATE_ENDINGS = ['localhost', 'local', 'internal', 'intranet', 'lan', 'home', 'corp', 'private', 'onion', 'arpa', 'invalid', 'test'];
 
+// A test store on somebody's own computer. Only ever accepted when you hand over keys for that exact address.
+const LOCAL = /^(127\.0\.0\.1|localhost|\[::1\])(:\d{1,5})?$/;
+export const isLocal = (host) => LOCAL.test(host);
+export function localHost(value) {
+  if (typeof value !== 'string' || value.length > 300 || /[\s\\@\u0000-\u001f]/.test(value)) return null;
+  try { const u = new URL(value.includes('://') ? value : `https://${value}`); return u.protocol === 'https:' && u.pathname === '/' && !u.search && !u.hash && isLocal(u.host) ? u.host : null; } catch { return null; }
+}
+
 // Returns the plain ASCII host, or throws. Takes "shop.example" or "https://shop.example".
-export function hostOf(value) {
+// local: the test addresses you hold keys for, as localHost() writes them.
+export function hostOf(value, local = []) {
+  const mine = local.length ? localHost(value) : null;
+  if (mine && local.includes(mine)) return mine;
   if (typeof value !== 'string' || value.length > 300 || /[\s\\\u0000-\u001f]/.test(value)) throw new Error('not an address');
   const text = value.includes('://') ? value : `https://${value}`;
   let u;
@@ -46,4 +57,4 @@ export function lookalike(host, real) {
 }
 // Two addresses with the same last two parts may have one owner. This errs toward "one owner":
 // without the public suffix list it can't tell shop.co.uk from pay.co.uk.
-export const parentOf = (host) => host.split('.').slice(-2).join('.');
+export const parentOf = (host) => (isLocal(host) ? 'one computer' : host.split('.').slice(-2).join('.'));
