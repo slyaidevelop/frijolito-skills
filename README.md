@@ -24,3 +24,7 @@ npx -y github:slyaidevelop/frijolito-skills ./FJ-....frijolito.json --offline
 ```
 
 `--offline` makes no network call and uses the public keys pinned in `verify/frijolito-keys.json`. Online, the checker also confirms the keys frijolito.app publishes still match that pinned copy.
+
+## Check receipts from anyone
+
+`open-checker/` reads signed receipts from any signer and ties several witnesses to one sale: who has spoken, who hasn't, and where they differ. It's an early version. See [`open-checker/README.md`](open-checker/README.md).

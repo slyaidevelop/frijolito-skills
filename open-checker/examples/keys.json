@@ -1,0 +1,62 @@
+{
+  "wallet.example": {
+    "keys": [
+      {
+        "kty": "EC",
+        "x": "qqJ79YBrUNVpk9zWSR06atbRgP_iUesOSCV8iFOzRUk",
+        "y": "mueVn3hdQp2c4ln1SSTVF96VKqKXc4Pi_c5udgFmVQE",
+        "crv": "P-256",
+        "kid": "wallet.example-1",
+        "use": "sig"
+      }
+    ]
+  },
+  "agent.example": {
+    "keys": [
+      {
+        "kty": "EC",
+        "x": "tZ21xKVHUzluHuLF-hmx6TpkVUbdk3N6lVrBytHEolg",
+        "y": "bkDge_4707OAER1uvcQ89R-1x5A6wAsRqkgrBBBNCgw",
+        "crv": "P-256",
+        "kid": "agent.example-1",
+        "use": "sig"
+      }
+    ]
+  },
+  "shop.example": {
+    "keys": [
+      {
+        "kty": "EC",
+        "x": "dPJKEWWCRRmkxLIl6ZNIw6pZc8QcpdTPHpQTzhvLSxI",
+        "y": "F_jRwwa6RP7ozlr_ec_YiPfFGD8VeJQkGNmM91F04cw",
+        "crv": "P-256",
+        "kid": "shop.example-1",
+        "use": "sig"
+      }
+    ]
+  },
+  "pay.example": {
+    "keys": [
+      {
+        "kty": "EC",
+        "x": "0DS14oocYQ-Fg-lS0QMVOSZ_bgMhLIQWQOhM7YF5siQ",
+        "y": "yR58XZw3tQhu7y2e6VY0YMJeE3aweKAt1LbZX-IHr78",
+        "crv": "P-256",
+        "kid": "pay.example-1",
+        "use": "sig"
+      }
+    ]
+  },
+  "sh0p.example": {
+    "keys": [
+      {
+        "kty": "EC",
+        "x": "AYbhlyp9bRzXK8VrYSTv99ArbDi3T0pXMgOtNqLs-1E",
+        "y": "QNQkOCxsgJ8_1LsT-cmPBOLNAQoaFP2LVRKlbrBx4rE",
+        "crv": "P-256",
+        "kid": "sh0p.example-1",
+        "use": "sig"
+      }
+    ]
+  }
+}
