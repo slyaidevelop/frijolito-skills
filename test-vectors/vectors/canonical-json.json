@@ -1,0 +1,54 @@
+[
+  {
+    "input": {
+      "b": 1,
+      "a": [
+        true,
+        null,
+        "x"
+      ]
+    },
+    "canonical": "{\"a\":[true,null,\"x\"],\"b\":1}",
+    "sha256": "54a65415ad370228851a1da4b31b6fd42dc58b19a50d35cae759325f7388ce64"
+  },
+  {
+    "input": {
+      "é": 1,
+      "z": 2,
+      "A": 3,
+      "_": 4
+    },
+    "canonical": "{\"A\":3,\"_\":4,\"z\":2,\"é\":1}",
+    "sha256": "9f6a34c8698c0f4b0de07ce7e8ca9de7cccbfa8e1b4737158f9b526a6e29084f"
+  },
+  {
+    "input": {
+      "s": "quote \" backslash \\ newline \n tab \t emoji 🫘 and \u0001"
+    },
+    "canonical": "{\"s\":\"quote \\\" backslash \\\\ newline \\n tab \\t emoji 🫘 and \\u0001\"}",
+    "sha256": "fe17d80ffb615b6dae59225c9842908cd2494c28aa7c54d59fb907bca148d4fe"
+  },
+  {
+    "input": {
+      "nested": {
+        "y": {
+          "b": 2,
+          "a": 1
+        },
+        "x": []
+      },
+      "empty": {}
+    },
+    "canonical": "{\"empty\":{},\"nested\":{\"x\":[],\"y\":{\"a\":1,\"b\":2}}}",
+    "sha256": "d8037beb518bcea2085012350ab1b7b7466f1e21ff962aaa5bb3ec216b6eaa96"
+  },
+  {
+    "input": {
+      "n": 0,
+      "neg": -42,
+      "big": 9007199254740991
+    },
+    "canonical": "{\"big\":9007199254740991,\"n\":0,\"neg\":-42}",
+    "sha256": "3180d2008926ccea09e3de966c988bf70e45a66cff393c0ccfef2a7b209a28ea"
+  }
+]

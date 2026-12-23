@@ -1,0 +1,40 @@
+{
+  "name": "fj2-2.0-valid",
+  "description": "FJ2- schema 2.0, production.",
+  "options": {},
+  "expected": {
+    "verdict": "VALID",
+    "reason": null
+  },
+  "bundle": {
+    "bundle_version": "frijolito-bundle/1",
+    "kind": "fj2",
+    "receipt": {
+      "receipt_id": "FJ2-cc4432bfb0977b0df3850565fac84428f6608e6544dda64d2912299d1fd8d22c",
+      "receipt_hash": "cc4432bfb0977b0df3850565fac84428f6608e6544dda64d2912299d1fd8d22c",
+      "body": {
+        "schema_version": "2.0",
+        "receipt_kind": "connector_observation",
+        "environment": "production",
+        "issuer": "frijolito-notary",
+        "issuer_key_id": "2ad4c3bccdd47034d579d8ed8e87ec6f4c8fc875af8a7c227f9610335ef31fc9",
+        "witness": {
+          "kind": "service",
+          "id": "frijolito-shopify-observer",
+          "version": "1"
+        },
+        "evidence_hash": "5fc0eea98d8d207da09977d395b18e0cbaef25827fc14479593540a2fe2970b7",
+        "issued_at": "2026-11-05T18:00:00.000Z",
+        "proof_scope": "record_integrity_and_issuer_attestation"
+      },
+      "signature": {
+        "signer": "frijolito-notary",
+        "role": "notary",
+        "alg": "Ed25519",
+        "key_id": "2ad4c3bccdd47034d579d8ed8e87ec6f4c8fc875af8a7c227f9610335ef31fc9",
+        "sig": "b8d995f1359b989ff0e835c5aa4b1d89a56c8fbb9bf08fadeb7fd9cf738bad4aea007a5dbf705af97d57cfd0853d9125999c80379f798457c8ceb4fa96dc070a"
+      }
+    },
+    "root_proof": null
+  }
+}

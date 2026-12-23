@@ -1,0 +1,41 @@
+{
+  "name": "fj2-stripped-pq",
+  "description": "Schema 2.1 with pq_signature removed.",
+  "options": {},
+  "expected": {
+    "verdict": "INVALID",
+    "reason": "signature_policy"
+  },
+  "bundle": {
+    "bundle_version": "frijolito-bundle/1",
+    "kind": "fj2",
+    "receipt": {
+      "receipt_id": "FJ2-ee1d189fb77d71b4151e5a604efe9d9468019cf5a5559bf3f29642bd74516260",
+      "receipt_hash": "ee1d189fb77d71b4151e5a604efe9d9468019cf5a5559bf3f29642bd74516260",
+      "body": {
+        "schema_version": "2.1",
+        "receipt_kind": "connector_observation",
+        "environment": "production",
+        "issuer": "frijolito-notary",
+        "issuer_key_id": "2ad4c3bccdd47034d579d8ed8e87ec6f4c8fc875af8a7c227f9610335ef31fc9",
+        "issuer_pq_key_id": "38c3d1e2675e8dcb28d8c819927057becd2290cd37274bba1ca44b32766576bf",
+        "witness": {
+          "kind": "service",
+          "id": "frijolito-shopify-observer",
+          "version": "1"
+        },
+        "evidence_hash": "71f1b70265c7fab4b1c304e773b995c7c75f168b87156ee2f88e3df1a4c2b733",
+        "issued_at": "2026-11-05T16:45:00.000Z",
+        "proof_scope": "record_integrity_and_issuer_attestation"
+      },
+      "signature": {
+        "signer": "frijolito-notary",
+        "role": "notary",
+        "alg": "Ed25519",
+        "key_id": "2ad4c3bccdd47034d579d8ed8e87ec6f4c8fc875af8a7c227f9610335ef31fc9",
+        "sig": "7051e4358e6ad2af0a3249ee1063a83916bc7cf9d8c946eee447146bfdb741a2e0773a143a7ec9e1d2cb42ef3a1e4ae76d6fde256fe47d4e27f17fee63555d02"
+      }
+    },
+    "root_proof": null
+  }
+}
