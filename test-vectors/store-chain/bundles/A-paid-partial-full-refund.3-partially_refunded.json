@@ -1,0 +1,43 @@
+{
+ "bundle_version": "frijolito-bundle/1",
+ "kind": "fj2",
+ "receipt": {
+  "receipt_id": "FJ2-e9890417e663d005836a0f6525db270fc09a537855a6f1c2760b48db398011f7",
+  "receipt_hash": "e9890417e663d005836a0f6525db270fc09a537855a6f1c2760b48db398011f7",
+  "body": {
+   "agent": "https://agent.test/client.json",
+   "event": "partially_refunded",
+   "follows": "FJ2-d31484bcdcfb26ae3a05db708e97cf530e7380ce5131c9f24f46deba9ec821a3",
+   "iat": 1798130804,
+   "iss": "https://127.0.0.1:9434",
+   "op_id": "ord_IF9i8WfzdnfIRsPu7MjoACwr",
+   "operation_hash": "KoXJb7JPwEM0fCErLnpt7oLR2etUfKj4En3UcphQq54",
+   "order": {
+    "currency": "USD",
+    "payment": "partially_refunded",
+    "ref": "12",
+    "refunded": "5.00",
+    "status": "processing",
+    "total": "19.90"
+   },
+   "rid": "rcpt_Ja7Gk8G5vBMPPBkIOWsslg",
+   "schema_version": "2.0",
+   "scope": "operations",
+   "seq": 3,
+   "signer": {
+    "jwks_uri": "https://127.0.0.1:9434/.well-known/poppy-receipts.jwks",
+    "kid": "XefJx1lJSr8u-UgnPrsE8xKr1f1Cu4V3dI22AAKwujc",
+    "role": "company"
+   },
+   "subject": "usr_paid_72d3cb"
+  },
+  "signature": {
+   "signer": "https://127.0.0.1:9434",
+   "role": "company",
+   "alg": "Ed25519",
+   "key_id": "XefJx1lJSr8u-UgnPrsE8xKr1f1Cu4V3dI22AAKwujc",
+   "sig": "33080b840153383d3236b07cbe290587139d3236dfdccba68a669de2a162eabd983832c380ab0c6a5234ee90ff26d9a6135f16d84c2bdf5500cf6178d1bbda0e"
+  }
+ },
+ "root_proof": null
+}

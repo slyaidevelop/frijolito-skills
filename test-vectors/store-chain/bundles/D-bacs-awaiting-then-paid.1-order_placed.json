@@ -1,0 +1,43 @@
+{
+ "bundle_version": "frijolito-bundle/1",
+ "kind": "fj2",
+ "receipt": {
+  "receipt_id": "FJ2-a61b6d801cc592fbd591a01154a2bdd82ba21929588eca974cd35fd7a459671a",
+  "receipt_hash": "a61b6d801cc592fbd591a01154a2bdd82ba21929588eca974cd35fd7a459671a",
+  "body": {
+   "agent": "https://agent.test/client.json",
+   "dpop_kid": "vdOKodhKWCpgjPxRV7j-1X9Z_DD--AgnrA-KVCtx3w8",
+   "event": "order_placed",
+   "iat": 1798130833,
+   "iss": "https://127.0.0.1:9434",
+   "op_id": "ord_HWNWrDCzVhiUe2eHGrcuPthu",
+   "operation_hash": "hqUwH_lyQuujbHF_7EiIPTh6xjDr4Qh6LHcylYky66w",
+   "order": {
+    "currency": "USD",
+    "payment": "awaiting_payment",
+    "ref": "18",
+    "status": "pending",
+    "total": "19.90"
+   },
+   "request_digest": "0KV0yRpmlcw5dx0jxCPAc51AGrR88_ddYoA_snMv0q8",
+   "rid": "rcpt_JlrPqCY5R0j0_4isUthOgQ",
+   "schema_version": "2.0",
+   "scope": "operations",
+   "seq": 1,
+   "signer": {
+    "jwks_uri": "https://127.0.0.1:9434/.well-known/poppy-receipts.jwks",
+    "kid": "XefJx1lJSr8u-UgnPrsE8xKr1f1Cu4V3dI22AAKwujc",
+    "role": "company"
+   },
+   "subject": "usr_bacs_72d3cb"
+  },
+  "signature": {
+   "signer": "https://127.0.0.1:9434",
+   "role": "company",
+   "alg": "Ed25519",
+   "key_id": "XefJx1lJSr8u-UgnPrsE8xKr1f1Cu4V3dI22AAKwujc",
+   "sig": "8f8bb88b5851a564bc2db0693c8b235e4b7bbd5d7977b0c88e3f7ccb25e2bb9be056162049cf4bc02af61c5240a54e39a09f93480d6a696926c59ab98e7b8306"
+  }
+ },
+ "root_proof": null
+}

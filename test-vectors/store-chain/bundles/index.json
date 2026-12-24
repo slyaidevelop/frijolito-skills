@@ -1,0 +1,142 @@
+[
+ {
+  "name": "A-paid-partial-full-refund.1-order_placed.json",
+  "case": "A-paid-partial-full-refund",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "A-paid-partial-full-refund.2-payment_received.json",
+  "case": "A-paid-partial-full-refund",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "A-paid-partial-full-refund.3-partially_refunded.json",
+  "case": "A-paid-partial-full-refund",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "A-paid-partial-full-refund.4-refunded.json",
+  "case": "A-paid-partial-full-refund",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "B-paid-partial-refund.1-order_placed.json",
+  "case": "B-paid-partial-refund",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "B-paid-partial-refund.2-partially_refunded.json",
+  "case": "B-paid-partial-refund",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "C-cancelled.1-order_placed.json",
+  "case": "C-cancelled",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "C-cancelled.2-cancelled.json",
+  "case": "C-cancelled",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "D-bacs-awaiting-then-paid.1-order_placed.json",
+  "case": "D-bacs-awaiting-then-paid",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "D-bacs-awaiting-then-paid.2-awaiting_payment.json",
+  "case": "D-bacs-awaiting-then-paid",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "D-bacs-awaiting-then-paid.3-payment_received.json",
+  "case": "D-bacs-awaiting-then-paid",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "E-conversation-paid.1-order_placed.json",
+  "case": "E-conversation-paid",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "E-conversation-paid.2-payment_received.json",
+  "case": "E-conversation-paid",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "F-two-partial-refunds-then-full.1-order_placed.json",
+  "case": "F-two-partial-refunds-then-full",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "F-two-partial-refunds-then-full.2-payment_received.json",
+  "case": "F-two-partial-refunds-then-full",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "F-two-partial-refunds-then-full.3-partially_refunded.json",
+  "case": "F-two-partial-refunds-then-full",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "F-two-partial-refunds-then-full.4-partially_refunded.json",
+  "case": "F-two-partial-refunds-then-full",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "F-two-partial-refunds-then-full.5-refunded.json",
+  "case": "F-two-partial-refunds-then-full",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "G-paid-corrected-then-partial-refund.1-order_placed.json",
+  "case": "G-paid-corrected-then-partial-refund",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "G-paid-corrected-then-partial-refund.2-payment_received.json",
+  "case": "G-paid-corrected-then-partial-refund",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "G-paid-corrected-then-partial-refund.3-order_corrected.json",
+  "case": "G-paid-corrected-then-partial-refund",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "G-paid-corrected-then-partial-refund.4-partially_refunded.json",
+  "case": "G-paid-corrected-then-partial-refund",
+  "expect": "VERIFIED"
+ },
+ {
+  "name": "control-edited-total.json",
+  "case": "control",
+  "expect": "NOT VERIFIED",
+  "why": "total changed after signing"
+ },
+ {
+  "name": "control-unknown-key.json",
+  "case": "control",
+  "expect": "NOT VERIFIED",
+  "why": "key the store never published"
+ },
+ {
+  "name": "control-other-signer.json",
+  "case": "control",
+  "expect": "NOT VERIFIED",
+  "why": "signed by another key"
+ },
+ {
+  "name": "control-id-swapped.json",
+  "case": "control",
+  "expect": "NOT VERIFIED",
+  "why": "another receipt's ID on this receipt"
+ },
+ {
+  "name": "control-rid-as-id.json",
+  "case": "control",
+  "expect": "NOT VERIFIED",
+  "why": "the random rid as the receipt ID (v1 shape)"
+ }
+]
