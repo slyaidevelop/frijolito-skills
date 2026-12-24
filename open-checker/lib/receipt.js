@@ -99,7 +99,6 @@ export function settle(out, p, { id, content, found, named, local }) {
   if (found.keys_at !== host) out.notes.push(`${host} keeps its keys at ${found.keys_at}.`);
   if (st.left_out.length) out.notes.push(`A later receipt, so it carries no ${st.left_out.join(' or ')}. The draft's own text still asks for that on every receipt.`);
   if ([...st.supersedes, ...st.follows].some((r) => r.name !== undefined)) out.notes.push('It names the earlier receipt by an ID the signer made up, not by its hash. If that receipt were swapped and kept its ID, this link would not show it.');
-  else if (own(p, 'rid') !== undefined && own(p, 'jti') === undefined && !digestHex(p.rid)) out.notes.push("Its ID is one the signer made up, not one made from its hash. Compare the content, not the ID.");
   const odd = st.not_understood;
   if (odd.length) out.notes.push(`Signed, but not understood by this checker: ${odd.slice(0, 4).join(', ')}${odd.length > 4 ? ` and ${odd.length - 4} more. Use --json to see them all` : ''}.`);
   return st;
