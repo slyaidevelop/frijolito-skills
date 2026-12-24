@@ -1,0 +1,15 @@
+{
+ "pinned_from": "the store's receipts JWKS (poppy.json extensions.receipts.jwks_uri)",
+ "issuer_keys": [
+  {
+   "issuer": "https://127.0.0.1:9434",
+   "alg": "Ed25519",
+   "key_id": "XefJx1lJSr8u-UgnPrsE8xKr1f1Cu4V3dI22AAKwujc",
+   "public_key": "94356b563e8367b8f99f43bd4c6eda5776b3e912e94465de32294004925b76fd",
+   "environment": "production",
+   "signs": [
+    "poppy receipts"
+   ]
+  }
+ ]
+}
