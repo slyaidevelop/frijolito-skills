@@ -12,7 +12,7 @@ Eight signed test receipts, each with the answer a checker should give, plus one
 1. Write `body` as JSON with sorted keys and no spaces (same output as RFC 8785 for these files). Its SHA-256 is `receipt_hash`, and `receipt_id` is `FJ2-` plus that hash.
 2. `signature` is Ed25519 over the 32 hash bytes, by the key named in `body.issuer_key_id`.
 3. Schema 2.1 also needs `pq_signature`, ML-DSA-65 over the same bytes, by the key in `body.issuer_pq_key_id`. Schema 2.0 must not carry one.
-4. `root_proof`, when present: the leaf is SHA-256 of `0x00`, the receipt hash and the salt. The audit path (RFC 9162) leads to `merkle_root`. The root's own hash is signed with Ed25519 and SLH-DSA-SHA2-128s.
+4. `root_proof`, when present: the leaf is SHA-256 of `0x00`, the receipt hash and the salt. The audit path (RFC 9162) leads to `merkle_root`. The root's own hash is signed with Ed25519 and SLH-DSA-SHA2-128s. The tree is not always full, so fold it with the recursive split from RFC 6962 and not by index parity: the tree behind the live receipt has 39 leaves.
 
 VALID means the record is unchanged and Frijolito signed it. It does not prove that the event happened.
 
