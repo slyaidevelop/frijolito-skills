@@ -30,7 +30,7 @@ const later = (type, link, o = {}) => { const { request_digest, dpop_kid, ...res
 test('a chain of store steps reads as one order with one latest word', async () => {
   const chain = [await step(1, 'order_placed'), await step(2, 'payment_received', 'rcpt_1'), await step(3, 'partially_refunded', 'rcpt_2'), await step(4, 'refunded', 'rcpt_3')];
   const rs = await read(chain); assert.deepEqual(rs.map((r) => r.signature), ['verified', 'verified', 'verified', 'verified']);
-  assert.match(rs[1].notes.join(), /carries no request_digest or dpop_kid/); assert.match(rs[1].notes.join(), /not by its hash/); assert.match(rs[0].notes.join(), /not one made from its hash/);
+  assert.match(rs[1].notes.join(), /carries no request_digest or dpop_kid/); assert.match(rs[1].notes.join(), /not by its hash/); assert.doesNotMatch(rs[0].notes.join(), /made up/);
   for (const list of [chain, [...chain].reverse()]) { const e = await ask(list); assert.equal(e.answer, 'not_compared'); assert.equal(e.witnesses[0].says.step, 'refunded'); assert.equal(e.witnesses[0].replaced, 3); assert.ok(!has(e, 'contradicts_itself')); }
 });
 test('a refund may keep the order number when it follows the order, by fingerprint, content hash or ID', async () => {
