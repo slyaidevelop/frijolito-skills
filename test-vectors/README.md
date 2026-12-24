@@ -16,4 +16,17 @@ Eight signed test receipts, each with the answer a checker should give, plus one
 
 VALID means the record is unchanged and Frijolito signed it. It does not prove that the event happened.
 
-Not covered: corrections (a receipt that replaces another).
+## A store's chain, from Scelto
+
+`store-chain/` holds 22 receipts for 7 test orders on a WooCommerce store, made and shared by Daniel at Scelto ([getscelto](https://github.com/getscelto)) on [issue 134](https://github.com/personal-agent-protocol/personal-agent-protocol/issues/134). Test payments only, copied unchanged from [their files](https://gist.github.com/getscelto/0e379fdff7166730a21f80b5bc8f6f77). They cover refunds, a cancellation, a bank transfer that clears, and a correction.
+
+- `jws/`: each order as one file, one receipt per line. The two `control-` files hold a receipt that should be refused.
+- `bundles/`: the same receipts as single files, plus five `control-` files that should fail. `index.json` lists the expected answer for each.
+- `store-keys.json`: the store's public key. It belongs to a test store, not to Frijolito.
+
+```sh
+node open-checker/bin/open-check.mjs test-vectors/store-chain/jws/A-paid-partial-full-refund.txt \
+  --keys test-vectors/store-chain/store-keys.json --offline
+```
+
+Every receipt verifies. The order itself reads `not_compared`, because these receipts say what happened in `event` and not in `type` and `facts`.
