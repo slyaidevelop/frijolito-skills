@@ -1,0 +1,73 @@
+[
+ {
+  "case": "A-paid-partial-full-refund",
+  "file": "A-paid-partial-full-refund.txt",
+  "bundles": [
+   "A-paid-partial-full-refund.1-order_placed.json",
+   "A-paid-partial-full-refund.2-payment_received.json",
+   "A-paid-partial-full-refund.3-partially_refunded.json",
+   "A-paid-partial-full-refund.4-refunded.json"
+  ],
+  "receipts": 4
+ },
+ {
+  "case": "B-paid-partial-refund",
+  "file": "B-paid-partial-refund.txt",
+  "bundles": [
+   "B-paid-partial-refund.1-order_placed.json",
+   "B-paid-partial-refund.2-partially_refunded.json"
+  ],
+  "receipts": 2
+ },
+ {
+  "case": "C-cancelled",
+  "file": "C-cancelled.txt",
+  "bundles": [
+   "C-cancelled.1-order_placed.json",
+   "C-cancelled.2-cancelled.json"
+  ],
+  "receipts": 2
+ },
+ {
+  "case": "D-bacs-awaiting-then-paid",
+  "file": "D-bacs-awaiting-then-paid.txt",
+  "bundles": [
+   "D-bacs-awaiting-then-paid.1-order_placed.json",
+   "D-bacs-awaiting-then-paid.2-awaiting_payment.json",
+   "D-bacs-awaiting-then-paid.3-payment_received.json"
+  ],
+  "receipts": 3
+ },
+ {
+  "case": "E-conversation-paid",
+  "file": "E-conversation-paid.txt",
+  "bundles": [
+   "E-conversation-paid.1-order_placed.json",
+   "E-conversation-paid.2-payment_received.json"
+  ],
+  "receipts": 2
+ },
+ {
+  "case": "F-two-partial-refunds-then-full",
+  "file": "F-two-partial-refunds-then-full.txt",
+  "bundles": [
+   "F-two-partial-refunds-then-full.1-order_placed.json",
+   "F-two-partial-refunds-then-full.2-payment_received.json",
+   "F-two-partial-refunds-then-full.3-partially_refunded.json",
+   "F-two-partial-refunds-then-full.4-partially_refunded.json",
+   "F-two-partial-refunds-then-full.5-refunded.json"
+  ],
+  "receipts": 5
+ },
+ {
+  "case": "G-paid-corrected-then-partial-refund",
+  "file": "G-paid-corrected-then-partial-refund.txt",
+  "bundles": [
+   "G-paid-corrected-then-partial-refund.1-order_placed.json",
+   "G-paid-corrected-then-partial-refund.2-payment_received.json",
+   "G-paid-corrected-then-partial-refund.3-order_corrected.json",
+   "G-paid-corrected-then-partial-refund.4-partially_refunded.json"
+  ],
+  "receipts": 4
+ }
+]
