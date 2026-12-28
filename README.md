@@ -28,3 +28,7 @@ npx -y github:slyaidevelop/frijolito-skills ./FJ-....frijolito.json --offline
 ## Check receipts from anyone
 
 `open-checker/` reads signed receipts from any signer and ties several witnesses to one sale: who has spoken, who hasn't, and where they differ. It's an early version. See [`open-checker/README.md`](open-checker/README.md).
+
+## Check an x402 delivery receipt
+
+`x402/` verifies the signed receipt an x402 seller can return after a payment, from any issuer, with no network call. See [`x402/README.md`](x402/README.md).
