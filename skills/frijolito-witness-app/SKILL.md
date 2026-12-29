@@ -1,11 +1,11 @@
 ---
 name: frijolito-witness-app
-description: Make a Base44 app independently witnessed. Adds one backend function and a 30-minute schedule that seal Base44's own server stamps on the app's records (id, time, creator) as Frijolito receipts, verifiable by anyone at frijolito.app/verify. Use when a builder asks to witness, audit-trail, or prove what their Base44 app or its agents did.
+description: "Give a Base44 app a tamper-evident history: signed receipts for when its records were created or changed, which anyone can check. Adds one backend function and a 30-minute schedule that seal Base44's own server stamps on the app's records (id, time, creator) as Frijolito receipts, verifiable by anyone at frijolito.app/verify. Use when a builder asks to witness or audit-trail their Base44 app or its agents, or to show a record hasn't been changed since it was sealed."
 ---
 
 # Frijolito: witness this Base44 app
 
-Base44 stamps every record on its servers with an id, created and updated time, and the creator's id. Nobody in the app can change those. This skill seals them, every 30 minutes, into Frijolito's daily receipt root: double-signed (Ed25519 + ML-DSA-65) and timestamped into Bitcoin. Only the stamps leave the app, never record contents.
+Base44 stamps every record on its servers with an id, created and updated time, and the creator's id. Nobody in the app can change those. This skill seals them, every 30 minutes, into Frijolito's daily receipt root: double-signed (Ed25519 + ML-DSA-65) and timestamped into Bitcoin. Only the stamps leave the app, with the app's name, table names and a record count, never record contents.
 
 Pair it with the `frijolito-receipts` skill: an agent's own receipt that names a record (`base44:record/<Entity>/<id>`) can be matched against Base44's stamp for it.
 
