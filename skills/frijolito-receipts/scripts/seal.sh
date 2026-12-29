@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Seal one finished job as a Frijolito receipt. Only hashes leave this machine.
+# Seal one finished job as a Frijolito receipt. File contents stay here: the hash is sent with the label, git user name, agent name, repo URL and commit.
 set -euo pipefail
 LABEL="${1:?usage: seal.sh \"label\" path}"; TARGET="${2:?usage: seal.sh \"label\" path}"
 ENDPOINT="${FRIJOLITO_ENDPOINT:-https://frijolito.app/api/functions/notarize_moment}"

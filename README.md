@@ -1,6 +1,6 @@
 # Frijolito skills: signed receipts for AI agents
 
-**Frijolito** ([frijolito.app](https://frijolito.app)) is agent trust you can check. These open skills give any AI agent signed action receipts: every job your agent finishes leaves a receipt anyone can verify, signed twice (classic Ed25519 and post-quantum ML-DSA / SLH-DSA) and sealed into Bitcoin daily. Only hashes leave your machine.
+**Frijolito** ([frijolito.app](https://frijolito.app)) is agent trust you can check. These open skills give any AI agent signed action receipts: every job your agent finishes leaves a receipt anyone can verify, signed twice (classic Ed25519 and post-quantum ML-DSA / SLH-DSA) and sealed into Bitcoin daily. Your files stay on your machine: only their hash is sent, along with the job label, your git user name, your agent's name, the repo URL and the commit.
 
 Works with Claude Code, Codex, Antigravity and other agents that load skills. MIT License.
 

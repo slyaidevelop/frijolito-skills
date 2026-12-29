@@ -9,7 +9,7 @@ Every job you finish can leave a receipt anyone can check. Frijolito signs it tw
 
 ## When to seal
 - After a job is finished and its result exists (a commit, a file, a deploy, a sent message).
-- Once per job, not per step. Never seal secrets, personal data or raw file contents: only hashes leave the machine.
+- Once per job, not per step. Never put secrets or personal data in the label. File contents never leave the machine, only their hash.
 
 ## How to seal
 Run the bundled script from the repo or folder the work happened in:
@@ -19,8 +19,9 @@ bash scripts/seal.sh "Short label of the job" path/to/result-file-or-dir
 ```
 
 - The label says what happened in a few words, e.g. `Fix checkout rounding bug`.
-- The path is the result. The script hashes it locally (SHA-256); only the hash is sent.
+- The path is the result. The script hashes it locally (SHA-256) and sends the hash, never the file.
 - If you're inside a Git repo, the script also records the exact commit and the skill revision you ran, so the receipt names the exact code.
+- Sent with the hash: the label, your git user name (set `FRIJOLITO_DEVELOPER` to send another name), your agent's name, the repo URL, the commit and the skill revision.
 
 Auth, in this order:
 1. `FRIJOLITO_API_KEY` (an `fj_test_` or `fj_live_` key with the `notarize` scope) if set. Free, up to the key's daily cap. Get a free test key at https://frijolito.app/keys.
