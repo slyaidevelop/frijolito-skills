@@ -12,7 +12,7 @@ npx skills add slyaidevelop/frijolito-skills
 
 ## frijolito-witness-app
 
-Make a Base44 app independently witnessed: one backend function and a 30-minute schedule seal Base44's own server stamps on the app's records (never contents) as Frijolito receipts. See `skills/frijolito-witness-app/SKILL.md`.
+App-reported receipts for a Base44 app: one backend function and a 30-minute schedule seal Base44's own server stamps on the app's records (never contents) as Frijolito receipts. See `skills/frijolito-witness-app/SKILL.md`.
 
 ## Check any receipt yourself
 
