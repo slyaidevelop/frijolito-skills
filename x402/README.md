@@ -57,4 +57,8 @@ It goes in order and stops at the first one that doesn't pass:
 
 `npm test` runs altered receipts and key lists, all made up and signed with throwaway keys. It also gives the draft's published answer on all 25 of its cases. To run those, set `X402_VECTORS` to a copy of the draft's `delivery-receipt.vectors.json`.
 
+## Credit
+
+The delivery receipt spec was started by John Romo ([@johnInarti](https://github.com/johnInarti)) of FractalAI, in [x402 issue 3758](https://github.com/x402-foundation/x402/issues/3758). FractalAI also publishes a [conformance kit](https://github.com/johnInarti/fractalai-lab/tree/main/estandar/delivery-receipt) that tests a receipt checker written in any language.
+
 MIT License.
